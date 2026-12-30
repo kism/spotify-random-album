@@ -3,8 +3,8 @@
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
 Static single-page site that shows 5 random albums from the user's Spotify liked albums. No backend: Vite builds it and
-the Cloudflare Vite plugin turns it into an assets-only Worker (`wrangler.jsonc` has no `main` or `assets`). Everything
-runs in the browser. Built from `kism/cloudflare-page-template`, so keep it in line with that.
+the Cloudflare Vite plugin turns it into an assets-only Worker (`cloudflare.config.ts` has no entry point or assets).
+Everything runs in the browser. Built from `kism/cloudflare-page-template`, so keep it in line with that.
 
 ## Commands
 
@@ -13,14 +13,14 @@ pnpm, not npm. See README_dev.md for the full list.
 - `pnpm dev`: Vite dev server at http://127.0.0.1:8788/ (this exact origin is a registered Spotify redirect URI, pinned
   in `vite.config.ts`, so don't change the port or host).
 - `pnpm lint` / `pnpm format`: Biome. `pnpm typecheck`: tsc (noEmit).
-- `pnpm build`: `scripts/build.sh` (tsc, then `vite build` into `dist/`).
+- `pnpm build`: `scripts/build.sh` (tsc, then `cf build`, which runs `vite build`, into `.cloudflare/output/`).
 - `scripts/run-ci-local.sh` runs everything CI does.
 - There are no tests.
 
 ## Layout and build gotchas
 
 - `index.html` is at the root (Vite entry). Sources are in `src/`; `public/` holds icons and the manifest, copied as is.
-- `dist/` is build output and gitignored.
+- `.cloudflare/` is build output and gitignored.
 - `scripts/build.sh` sets `VITE_SOURCE` (git remote URL and HEAD sha) for the `<!-- %VITE_SOURCE% -->` comment. It
   strips credentials from the remote URL, so keep that step if you change the script.
 - `VITE_FAVICON` comes from `.env.development` / `.env.production` (red dev icon locally).
